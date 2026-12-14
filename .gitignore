@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Book PDFs: copyrighted, bring your own copies
+books/
+
+# Databases built by improved_digest.py
+chroma_db/
+*.db
+
+# Personal chat history
+chat_memory/
+
+# Testing and database-viewing scripts
+test_*.py
+inspect_sqlite.py
+view_metadata.py
+
+# Suggested fix that is already merged into improved_digest.py
+digest_suggest.py

@@ -1,0 +1,9 @@
+# Tested with Python 3.12.
+# The chat also needs Ollama running locally with the qwen3:4b model:
+#   ollama pull qwen3:4b
+chromadb==1.5.9
+numpy==2.5.4
+ollama==0.6.3
+pypdf==6.21.1
+rank-bm25==0.2.2
+sentence-transformers==6.1.0

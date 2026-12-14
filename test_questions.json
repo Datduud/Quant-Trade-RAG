@@ -1,0 +1,132 @@
+[
+  {
+    "question": "How can I use MACD and RSI together to time my entries and exits?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "10 Oscillators and Contrary Opinion", "13 Moving Average Convergence/Divergence (MACD)"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "10 Oscillators and Contrary Opinion", "7 The Relative Strength Index (RSI)"]
+    ]
+  },
+  {
+    "question": "According to Dow Theory, what are the three phases of a major trend, and why did Dow ignore intraday price moves?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "2 Dow Theory", "2 Basic Tenets"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "2 Dow Theory", "3 The Use of Closing Prices and the Presence of Lines"]
+    ]
+  },
+  {
+    "question": "What is the fan principle, and why does the number three come up so often in technical analysis?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "4 Basic Concepts of Trend", "6 The Fan Principle"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "4 Basic Concepts of Trend", "7 The Importance of the Number Three"]
+    ]
+  },
+  {
+    "question": "How do you calculate a minimum price target from a head and shoulders top, and how should volume behave as the pattern forms?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "5 Major Reversal Patterns", "5 The Importance of Volume"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "5 Major Reversal Patterns", "6 Finding a Price Objective"]
+    ]
+  },
+  {
+    "question": "What groups does the Commitments of Traders report split open interest into, and how can the commercials' positions help spot market tops and bottoms?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "7 Volume and Open Interest", "7 Commitments of Traders Report"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "7 Volume and Open Interest", "8 Watch the Commercials"]
+    ]
+  },
+  {
+    "question": "How are Bollinger Bands constructed, and what does it mean when the bands narrow or widen?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "9 Moving Averages", "4 Bollinger Bands"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "9 Moving Averages", "6 Band Width Measures Volatility"]
+    ]
+  },
+  {
+    "question": "How is Wilder's RSI calculated, and how do traders use the 70 and 30 lines to generate buy and sell signals?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "10 Oscillators and Contrary Opinion", "7 The Relative Strength Index (RSI)"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "10 Oscillators and Contrary Opinion", "8 Using the 70 and 30 Lines to Generate Signals"]
+    ]
+  },
+  {
+    "question": "In Elliott Wave theory, if wave 2 was a simple correction, what kind of correction should we expect in wave 4?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "13 Elliott Wave Theory", "5 The Rule of Alternation"]
+    ]
+  },
+  {
+    "question": "How does Wilder's Parabolic SAR system work, and in what kind of market does it perform poorly?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "15 Computers and Trading Systems", "5 Welles Wilder’s Parabolic and Directional Movement Systems"]
+    ]
+  },
+  {
+    "question": "If most futures trades are losers, how can a trader still be profitable, and what reward-to-risk ratio is commonly used?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "16 Money Management and Trading Tactics", "4 Reward to Risk Ratios"]
+    ]
+  },
+  {
+    "question": "Why can a rising Dow Industrials be misleading about market breadth, and what do the Nasdaq/S&P 500 and Russell 2000/S&P 500 comparisons tell us?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "18 Stock Market Indicators", "3 Comparing Market Averages"],
+      ["technical-analysis-of-the-financial-markets-9781101659199", "18 Stock Market Indicators", "19 Comparing Market Averages"]
+    ]
+  },
+  {
+    "question": "Where can I find ideas for quantitative trading strategies, and why are many strategies from academic papers hard to use in practice?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 2: Fishing for Ideas", ""]
+    ]
+  },
+  {
+    "question": "What are look-ahead bias and data-snooping bias in backtesting, and how can I avoid them?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 3: Backtesting", "4 COMMON BACKTESTING PITFALLS TO AVOID"]
+    ]
+  },
+  {
+    "question": "Should an independent trader open a retail brokerage account or join a proprietary trading firm, and how do leverage, capital and rules differ between the two?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 4: Setting Up Your Business", "1 BUSINESS STRUCTURE: RETAIL OR PROPRIETARY?"]
+    ]
+  },
+  {
+    "question": "My strategy did well in the backtest but is losing money in live trading. What could cause this, and how could paper trading have caught problems earlier?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 5: Execution Systems", "3 TESTING YOUR SYSTEM BY PAPER TRADING"],
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 5: Execution Systems", "4 WHY DOES ACTUAL PERFORMANCE DIVERGE FROM EXPECTATIONS?"]
+    ]
+  },
+  {
+    "question": "How does the Kelly formula determine optimal leverage, and why do many traders use half-Kelly instead?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 6: Money and Risk Management", "1 OPTIMAL CAPITAL ALLOCATION AND LEVERAGE"],
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 6: Money and Risk Management", "2 RISK MANAGEMENT"]
+    ]
+  },
+  {
+    "question": "Is it better to increase returns by leveraging a low-beta portfolio or by buying high-beta stocks?",
+    "relevant_sections": [
+      ["Quantitative Trading How to Build Your Own Algorithmic Trading Business", "Chapter 7: Special Topics in Quantitative Trading", "8 IS IT BETTER TO HAVE A HIGH-LEVERAGE VERSUS A HIGH-BETA PORTFOLIO?"]
+    ]
+  },
+  {
+    "question": "Why do technical analysts reject the Random Walk Theory, and what is that theory based on?",
+    "relevant_sections": [
+      ["technical-analysis-of-the-financial-markets-9781101659199", "1 Philosophy of Technical Analysis", "13 Random Walk Theory"]
+    ]
+  },
+  {
+    "question": "How are the Tenkan-sen, Kijun-sen and Senkou Span lines of the Ichimoku Cloud calculated, and how do traders read the cloud?",
+    "relevant_sections": []
+  },
+  {
+    "question": "How does the Black-Scholes model price a European call option, and what do the option Greeks delta and vega measure?",
+    "relevant_sections": []
+  },
+  {
+    "question": "How does the Bitcoin halving affect cryptocurrency prices, and which on-chain indicators are used to time crypto trades?",
+    "relevant_sections": []
+  }
+]

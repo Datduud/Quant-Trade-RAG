@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG System Architecture</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2933;
+    --muted: #5f6b7a;
+    --border: #dde1e6;
+    --step-fill: #ffffff;  --step-line: #9aa3ae;
+    --model-fill: #e8f1fc; --model-line: #3b7dd8;
+    --llm-fill: #f0ebfb;   --llm-line: #7c5cc4;
+    --store-fill: #fff4e0; --store-line: #c98a1e;
+    --io-fill: #e9f6ee;    --io-line: #3d9a5b;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 32px 0 8px; }
+  .meta { color: var(--muted); margin: 0 0 20px; }
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+  .diagram svg { display: block; margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+  .step  { background: var(--step-fill);  border-color: var(--step-line); }
+  .model { background: var(--model-fill); border-color: var(--model-line); }
+  .llm   { background: var(--llm-fill);   border-color: var(--llm-line); }
+  .store { background: var(--store-fill); border-color: var(--store-line); }
+  .io    { background: var(--io-fill);    border-color: var(--io-line); }
+  ul { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RAG System Architecture</h1>
+  <p class="meta">Question answering over two trading books · last updated 2026-12-14</p>
+
+  <!--
+    To update the chart, edit the Mermaid text inside <pre class="mermaid"> below.
+    Avoid < and > inside labels (write "below" / "above" instead); use <br/> for line breaks.
+    Add a line to the change log at the bottom of the page.
+  -->
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph ING["Ingestion<br/>improved_digest.py · run once"]
+    direction TB
+    PDF[("Two PDF books<br/>Technical Analysis: pages 24–487<br/>Quantitative Trading: pages 23–184")]
+    EXT["Extract text from each page · pypdf<br/>pages outside the range are left empty<br/>join into one text, remember page positions"]
+    OUT["Read the PDF bookmark outline<br/>count levels up from the deepest one:<br/>deepest = section · one above = chapter<br/>anything higher (a book-title entry) is ignored"]
+    FIND["Find each section heading in the text<br/>search its outline page, may run onto the next page<br/>compare title and page squashed to letters and digits<br/>match must start its own line and be mostly capitals<br/>chapters and headings not found: top of the page"]
+    SEC["Cut the text into sections at those positions<br/>text before a heading keeps the previous labels<br/>sections numbered within each chapter, e.g.<br/>'3 Comparing Market Averages'"]
+    CHK["Semantic chunking inside each section<br/>embed sentences with MiniLM<br/>split when similarity drops below 0.34 (chunk has 50+ words)<br/>or when the chunk would pass 256 words"]
+    PRE["Prefix each chunk with<br/>'Chapter: …' and 'Section: …'"]
+    EMB["Embed chunks<br/>all-MiniLM-L6-v2, normalised"]
+    PDF --> EXT
+    PDF --> OUT
+    EXT --> FIND
+    OUT --> FIND
+    FIND --> SEC --> CHK --> PRE --> EMB
+  end
+
+  DB[("ChromaDB<br/>collection my_books_semantic<br/>chunk text + embedding<br/>metadata: source, start_page, end_page,<br/>chunk, chapter, section")]
+  SQL[("book_sections.db · SQLite<br/>table book_sections, rebuilt on every run<br/>source, chapter, numbered section,<br/>full section text")]
+
+  subgraph QRY["Question answering<br/>rag_chat_hybrid_decompose.py"]
+    direction TB
+    Q(["User question"])
+    RT["Query decomposition · query_router.py<br/>qwen3:4b via Ollama · JSON output · temperature 0<br/>lists the concepts in the question first, then<br/>1 to 4 sub-queries: one per concept,<br/>plus one on their combined use if there are several<br/>goals such as entries and exits stay in one query<br/>also reads the chat memory to understand follow-up questions"]
+    subgraph LOOP["Repeated for each sub-query<br/>hybrid_retrieval_decompose.py"]
+      direction TB
+      VS["Vector search<br/>embed the sub-query with MiniLM<br/>20 nearest chunks in ChromaDB"]
+      KS["Keyword search · BM25<br/>index of all chunks, built at startup<br/>top 20 with a score above 0"]
+      RRF["Reciprocal Rank Fusion<br/>k = 60 · keep top 20"]
+      CE["Cross-encoder rerank<br/>ms-marco-MiniLM-L-6-v2<br/>scores each chunk against the original question<br/>keep top 3"]
+      VS --> RRF
+      KS --> RRF
+      RRF --> CE
+    end
+    MRG["Map each chosen chunk to its parent section<br/>(book, chapter, section)<br/>each section is kept once"]
+    FETCH["Fetch the full text of each section<br/>from book_sections.db"]
+    CTX["Build the context<br/>each section labelled with its rerank score,<br/>book, chapter and section, then its full text"]
+    GEN["Answer generation<br/>qwen3:4b via Ollama · 16,384-token context · temperature 0.5<br/>answer from the sections, cite source number and book<br/>combination the books don't explain: explain each concept,<br/>then combine them and say this is its own reasoning<br/>concept not in the sections: say so, no general knowledge<br/>also gets the chat memory as earlier turns;<br/>the book sections stay the only evidence<br/>warns when the prompt passes 15,360 tokens"]
+    ANS(["Answer"])
+    SAVE["Save the exchange · memory_manage.py<br/>question, answer and time added to log.json<br/>qwen3:4b rewrites summary.txt to include it"]
+    Q --> RT
+    RT --> VS
+    RT --> KS
+    CE --> MRG --> FETCH --> CTX --> GEN --> ANS --> SAVE
+  end
+
+  MEM[("Chat memory · chat_memory folder<br/>log.json: the last 10 exchanges<br/>summary.txt: running summary of the conversation<br/>kept between sessions · typing 'reset' clears it")]
+
+  ING -- "chunks + embeddings" --> DB
+  ING -- "full section texts" --> SQL
+  DB -- "searched per sub-query" --> QRY
+  SQL -- "full sections fetched" --> QRY
+  MEM <-- "read by the router and the answer step<br/>each new exchange saved" --> QRY
+
+  classDef step  fill:#ffffff,stroke:#9aa3ae,color:#1f2933
+  classDef model fill:#e8f1fc,stroke:#3b7dd8,color:#1f2933
+  classDef llm   fill:#f0ebfb,stroke:#7c5cc4,color:#1f2933
+  classDef store fill:#fff4e0,stroke:#c98a1e,color:#1f2933
+  classDef io    fill:#e9f6ee,stroke:#3d9a5b,color:#1f2933
+
+  class EXT,OUT,FIND,SEC,PRE,KS,RRF,MRG,FETCH,CTX step
+  class CHK,EMB,VS,CE model
+  class RT,GEN,SAVE llm
+  class PDF,DB,SQL,MEM store
+  class Q,ANS io
+
+  style ING  fill:#f7f8fa,stroke:#c9ced6
+  style QRY  fill:#f7f8fa,stroke:#c9ced6
+  style LOOP fill:#eef1f5,stroke:#b4bcc7,stroke-dasharray:5 4
+</pre>
+  </div>
+
+  <div class="legend">
+    <span><i class="io"></i>Input / output</span>
+    <span><i class="store"></i>Data store</span>
+    <span><i class="step"></i>Processing step</span>
+    <span><i class="model"></i>Embedding or reranking model</span>
+    <span><i class="llm"></i>Local LLM (qwen3:4b)</span>
+  </div>
+
+  <h2>Test set</h2>
+  <p>test_questions.json: 21 questions, each listing the sections retrieval should find, as (book, chapter, numbered section).</p>
+  <ul>
+    <li>Questions 1–18 can be answered from the books. Each comes from a different chapter, except chapter 10 (Oscillators), which has two: question 1 asks how to use MACD and RSI together, question 7 asks about RSI alone.</li>
+    <li>Questions 19–21 ask about topics neither book covers (Ichimoku, Black-Scholes Greeks, Bitcoin halving). They expect no sections, and the answer should say the books don't cover them.</li>
+    <li>Question 1 has been tested by hand; it led to the router and answer changes of 2026-12-07. No script runs the whole set yet.</li>
+  </ul>
+
+  <h2>Change log</h2>
+  <ul>
+    <li>2026-12-11 — Chat memory (memory_manage.py): after each answer, the question, answer and time are saved to chat_memory/log.json, which keeps the last 10 exchanges, and qwen3:4b rewrites a running summary in chat_memory/summary.txt. Both are kept between sessions; typing "reset" clears them. The router gets the summary and the last 10 exchanges so it can understand follow-up questions. The answer model gets them as earlier chat turns, with an instruction that the history is not book evidence.</li>
+    <li>2026-12-07 — Router: the prompt now lists the question's concepts first, writes one sub-query per concept plus one on their combined use, and keeps goals such as entries and exits in the same query. Before, it split question 1 into "MACD and RSI for entries" and "… for exits", which pulled in off-topic sections. Retrieval: the cross-encoder keeps 3 chunks per sub-query instead of 5. Answer: the context window is set to 16,384 tokens. Ollama's default of 2,048 was cutting the start of long prompts, so the model never saw the instructions, the question or the first sections. A warning is printed when the prompt passes 15,360 tokens; temperature is 0.5. New answer prompt: when the books don't explain how concepts combine, explain each from its section, then combine them and say this is the model's own reasoning; when a concept isn't in the sections, say so instead of using general knowledge.</li>
+    <li>2026-12-05 — Test set added: test_questions.json, 21 questions with the sections each should retrieve.</li>
+    <li>2026-12-03 — Ingestion: section names are numbered within each chapter (counter resets at every chapter), so two sections with the same title, such as the two "Comparing Market Averages" in chapter 18, no longer overwrite each other in book_sections.db; the table is dropped and rebuilt on every run, like the Chroma collection.</li>
+    <li>2026-12-02 — Ingestion: outline levels are counted up from the deepest level, so the quant book's extra book-title level no longer breaks chapter/section labels; sections are cut where the heading appears in the text (squashed letter-and-digit search) instead of at the top of its page; full section texts are saved to book_sections.db. Retrieval: 5 chunks per sub-query instead of 8; chosen chunks are mapped to their parent sections, and the model gets each section's full text from book_sections.db instead of the chunks.</li>
+    <li>2026-11-24 — First version: outline-based sections, semantic chunking, sub-query decomposition, hybrid search with RRF and cross-encoder rerank.</li>
+  </ul>
+</main>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    themeVariables: {
+      fontFamily: '"Segoe UI", system-ui, sans-serif',
+      fontSize: "14px",
+      lineColor: "#6b7280",
+      clusterBkg: "#f7f8fa",
+      clusterBorder: "#c9ced6",
+      titleColor: "#1f2933",
+      edgeLabelBackground: "#ffffff"
+    },
+    flowchart: {
+      curve: "basis",
+      nodeSpacing: 28,
+      rankSpacing: 36,
+      padding: 12,
+      // Let the <br/> breaks in the labels decide the line breaks
+      wrappingWidth: 420,
+      subGraphTitleMargin: { top: 6, bottom: 14 }
+    }
+  });
+
+  await mermaid.run({ querySelector: ".mermaid" });
+</script>
+</body>
+</html>
