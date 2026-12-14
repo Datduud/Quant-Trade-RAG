@@ -93,9 +93,10 @@ class MemoryManager:
 
         Return only the updated summary.
         """
-
+        NUM_CTX = 16384
         response = ollama.chat(
             model=self.summary_model,
+            options={"num_ctx": NUM_CTX},
             messages=[
                 {"role": "user", "content": prompt}
             ]

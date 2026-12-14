@@ -105,7 +105,7 @@ while True:
                     "combination and state that this is your own reasoning based on the sections. "
 
                     "If the sections do not contain the technical "
-                    "concept in the question, say so. Do not fill the gap with"
+                    "concept in the question, say so. Do not fill the gap with "
                     "general knowledge. Cite the source number, "
                     "book filename when possible. "
 

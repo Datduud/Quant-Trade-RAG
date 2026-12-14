@@ -23,8 +23,10 @@ def generate_queries(question):
         })
 
     #prompt for sub query generation
+    NUM_CTX = 16384
     response = ollama.chat(
         model="qwen3:4b",
+        options={"num_ctx": NUM_CTX},
         format="json",
         messages=[
             {
